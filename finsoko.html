@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinSoko — Agent Pride Live Prototype</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f7f7f5; --bg3: #f0efeb;
+    --text: #1a1a1a; --text2: #555; --text3: #888;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --radius: 8px; --radius-lg: 12px;
+    --green-50:#EAF3DE;--green-100:#C0DD97;--green-400:#639922;--green-600:#3B6D11;--green-800:#27500A;
+    --blue-50:#E6F1FB;--blue-100:#B5D4F4;--blue-400:#378ADD;--blue-600:#185FA5;--blue-800:#0C447C;
+    --amber-50:#FAEEDA;--amber-100:#FAC775;--amber-400:#BA7517;--amber-600:#854F0B;--amber-800:#633806;
+    --red-50:#FCEBEB;--red-100:#F7C1C1;--red-400:#E24B4A;--red-600:#A32D2D;--red-800:#791F1F;
+    --gray-50:#F1EFE8;--gray-400:#888780;--gray-600:#5F5E5A;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;
+      --text:#f0eeea;--text2:#aaa9a4;--text3:#666;
+      --border:rgba(255,255,255,0.1);--border2:rgba(255,255,255,0.2);
+      --green-50:#1a2e0a;--green-800:#C0DD97;
+      --blue-50:#0a1e30;--blue-800:#B5D4F4;
+      --amber-50:#2a1e08;--amber-800:#FAC775;
+      --red-50:#2a0e0e;--red-800:#F7C1C1;
+      --gray-50:#252523;
+    }
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: var(--bg3); color: var(--text); line-height: 1.5; min-height: 100vh; }
+  .topbar { background: var(--green-600); padding: 0 24px; display: flex; align-items: center; gap: 16px; height: 52px; position: sticky; top: 0; z-index: 100; }
+  .topbar-logo { font-size: 17px; font-weight: 600; color: #fff; letter-spacing: -.01em; }
+  .topbar-sub { font-size: 12px; color: rgba(255,255,255,0.65); }
+  .topbar-badges { margin-left: auto; display: flex; gap: 8px; }
+  .tbadge { font-size: 11px; font-weight: 500; padding: 3px 10px; border-radius: 20px; display: flex; align-items: center; gap: 4px; }
+  .tbadge-green { background: rgba(99,153,34,0.3); color: #C0DD97; }
+  .tbadge-blue { background: rgba(55,138,221,0.3); color: #B5D4F4; }
+  .tbadge-amber { background: rgba(186,117,23,0.3); color: #FAC775; }
+  .page { max-width: 960px; margin: 0 auto; padding: 24px 20px; }
+  .card { background: var(--bg); border: 0.5px solid var(--border); border-radius: var(--radius-lg); padding: 20px; margin-bottom: 16px; }
+  .card-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text3); margin-bottom: 14px; display: flex; align-items: center; gap: 6px; }
+  .pipeline { display: grid; grid-template-columns: 1fr 32px 1fr 32px 1fr; gap: 0; align-items: start; }
+  .agent-box { border: 0.5px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+  .agent-head { padding: 12px 14px; border-bottom: 0.5px solid var(--border); }
+  .agent-head.green { background: var(--green-50); }
+  .agent-head.blue { background: var(--blue-50); }
+  .agent-head.amber { background: var(--amber-50); }
+  .aname { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+  .aname.green { color: var(--green-800); }
+  .aname.blue { color: var(--blue-800); }
+  .aname.amber { color: var(--amber-800); }
+  .arole { font-size: 11px; margin-top: 2px; }
+  .arole.green { color: var(--green-600); }
+  .arole.blue { color: var(--blue-600); }
+  .arole.amber { color: var(--amber-600); }
+  .agent-body { padding: 12px 14px; background: var(--bg); }
+  .rank-row { display: flex; gap: 7px; font-size: 11px; color: var(--text2); padding: 2px 0; }
+  .rl { font-weight: 700; color: var(--text); min-width: 10px; }
+  .arrow-mid { display: flex; align-items: center; justify-content: center; padding-top: 38px; color: var(--text3); font-size: 20px; }
+  .scenarios { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 10px; }
+  .sc-btn { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); padding: 12px 14px; cursor: pointer; text-align: left; transition: border-color .15s, background .15s; }
+  .sc-btn:hover { border-color: var(--border2); }
+  .sc-btn.active { border: 1.5px solid var(--green-400); background: var(--green-50); }
+  .sc-btn.active .scname { color: var(--green-800); }
+  .scname { font-size: 13px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .scdesc { font-size: 11px; color: var(--text2); line-height: 1.45; }
+  .member-panel { background: var(--bg2); border-radius: var(--radius); padding: 14px; margin-top: 14px; }
+  .mem-row { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+  .avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 600; flex-shrink: 0; }
+  .mname { font-size: 14px; font-weight: 600; color: var(--text); }
+  .mrole { font-size: 12px; color: var(--text2); }
+  .mem-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mg-item .mg-l { font-size: 11px; color: var(--text3); }
+  .mg-item .mg-v { font-size: 13px; color: var(--text); }
+  .sms-row { display: flex; gap: 8px; }
+  .sms-row input { flex: 1; font-size: 13px; padding: 9px 12px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); outline: none; transition: border-color .15s; }
+  .sms-row input:focus { border-color: var(--green-400); box-shadow: 0 0 0 3px rgba(99,153,34,0.15); }
+  .btn { font-size: 13px; padding: 9px 16px; border: 0.5px solid var(--border2); border-radius: var(--radius); background: var(--bg); color: var(--text); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; transition: background .15s; white-space: nowrap; }
+  .btn:hover { background: var(--bg2); }
+  .btn-green { background: var(--green-50); border-color: var(--green-400); color: var(--green-800); }
+  .btn-green:hover { background: var(--green-100); }
+  .btn-kill { border-color: var(--border2); }
+  .btn-kill:hover { background: var(--red-50); border-color: var(--red-400); color: var(--red-800); }
+  .suggestions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .pill { font-size: 11px; padding: 4px 10px; border-radius: 20px; background: var(--bg2); border: 0.5px solid var(--border); cursor: pointer; color: var(--text2); transition: border-color .15s, color .15s; }
+  .pill:hover { border-color: var(--border2); color: var(--text); }
+  .phase-bar { display: flex; margin: 0 0 14px; border-radius: var(--radius); overflow: hidden; border: 0.5px solid var(--border); }
+  .ph { flex: 1; padding: 7px 10px; font-size: 11px; text-align: center; color: var(--text3); background: var(--bg2); border-right: 0.5px solid var(--border); }
+  .ph:last-child { border-right: none; }
+  .ph.active { background: var(--green-50); color: var(--green-800); font-weight: 600; }
+  .ph.done { background: var(--blue-50); color: var(--blue-800); }
+  .log-entry { display: flex; gap: 10px; padding: 9px 0; border-bottom: 0.5px solid var(--border); }
+  .log-entry:last-child { border-bottom: none; }
+  .log-time { font-size: 11px; color: var(--text3); min-width: 54px; padding-top: 2px; font-variant-numeric: tabular-nums; }
+  .log-agent { font-size: 11px; font-weight: 600; min-width: 80px; padding-top: 2px; }
+  .log-agent.scout { color: var(--green-600); }
+  .log-agent.guardian { color: var(--blue-600); }
+  .log-agent.hunter { color: var(--amber-600); }
+  .log-agent.system { color: var(--text3); }
+  .log-bubble { background: var(--bg2); border-radius: var(--radius); padding: 8px 12px; flex: 1; }
+  .log-text { font-size: 13px; color: var(--text); line-height: 1.5; }
+  .log-meta { font-size: 11px; color: var(--text3); margin-top: 4px; }
+  .alert { border-radius: var(--radius); padding: 10px 14px; margin-top: 10px; font-size: 13px; display: flex; gap: 10px; align-items: flex-start; }
+  .alert-red { background: var(--red-50); border: 0.5px solid var(--red-100); color: var(--red-800); }
+  .alert-green { background: var(--green-50); border: 0.5px solid var(--green-100); color: var(--green-800); }
+  .alert-amber { background: var(--amber-50); border: 0.5px solid var(--amber-100); color: var(--amber-800); }
+  .briefing { border-left: 3px solid var(--amber-400); border-radius: 0; padding: 14px 16px; background: var(--bg2); margin-top: 12px; }
+  .briefing-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--amber-800); margin-bottom: 10px; }
+  .bf-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .bf-l { font-size: 11px; color: var(--text3); }
+  .bf-v { font-size: 13px; color: var(--text); }
+  .metrics-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 10px; }
+  .metric-card { background: var(--bg2); border-radius: var(--radius); padding: 12px 14px; }
+  .metric-num { font-size: 24px; font-weight: 600; color: var(--text); }
+  .metric-lbl { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .kill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .cycle-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; margin-top: 12px; }
+  .cycle-card { background: var(--bg2); border-radius: var(--radius); padding: 10px 12px; text-align: center; border: 0.5px solid var(--border); }
+  .cycle-icon { font-size: 18px; color: var(--text2); margin-bottom: 5px; }
+  .cycle-name { font-size: 12px; font-weight: 600; color: var(--text); }
+  .cycle-desc { font-size: 10px; color: var(--text3); margin-top: 3px; line-height: 1.4; }
+  .hidden { display: none !important; }
+  footer { text-align: center; padding: 24px; font-size: 12px; color: var(--text3); border-top: 0.5px solid var(--border); margin-top: 8px; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-logo"><i class="ti ti-topology-star-3" style="margin-right:6px"></i>FinSoko Agent Pride Prototype</div>
+  <div class="topbar-sub">Live Demo — Scout → Guardian → Hunter</div>
+  <div class="topbar-badges">
+    <div class="tbadge tbadge-green"><i class="ti ti-circle-check" style="font-size:11px"></i>Scout online</div>
+    <div class="tbadge tbadge-blue"><i class="ti ti-circle-check" style="font-size:11px"></i>Guardian online</div>
+    <div class="tbadge tbadge-amber"><i class="ti ti-circle-check" style="font-size:11px"></i>Hunter online</div>
+  </div>
+</div>
+
+<div class="page">
+
+  <div class="card">
+    <div class="card-label"><i class="ti ti-topology-ring-3"></i>Agent pipeline — RANK boundaries</div>
+    <div class="pipeline">
+      <div class="agent-box">
+        <div class="agent-head green">
+          <div class="aname green"><i class="ti ti-binoculars" style="font-size:13px"></i>Scout Agent</div>
+          <div class="arole green">Financial Literacy Coach</div>
+        </div>
+        <div class="agent-body">
+          <div class="rank-row"><span class="rl">R</span><span>Educate on harvest-cycle planning</span></div>
+          <div class="rank-row"><span class="rl">A</span><span>Max 3 SMS/day; no loan recommendations</span></div>
+          <div class="rank-row"><span class="rl">N</span><span>Alert Guardian on distress / loan-shark keywords</span></div>
+          <div class="rank-row"><span class="rl">K</span><span>*#700# pauses all Scout messages</span></div>
+        </div>
+      </div>
+      <div class="arrow-mid"><i class="ti ti-arrow-right"></i></div>
+      <div class="agent-box">
+        <div class="agent-head blue">
+          <div class="aname blue"><i class="ti ti-shield-half" style="font-size:13px"></i>Guardian Agent</div>
+          <div class="arole blue">Loan Triage</div>
+        </div>
+        <div class="agent-body">
+          <div class="rank-row"><span class="rl">R</span><span>Tier-1 screening only</span></div>
+          <div class="rank-row"><span class="rl">A</span><span>Approve ≤ KES 15K; flag >15K for human</span></div>
+          <div class="rank-row"><span class="rl">N</span><span>Escalate: distress / children under 5 / debt collector</span></div>
+          <div class="rank-row"><span class="rl">K</span><span>*#733# instant human takeover</span></div>
+        </div>
+      </div>
+      <div class="arrow-mid"><i class="ti ti-arrow-right"></i></div>
+      <div class="agent-box">
+        <div class="agent-head amber">
+          <div class="aname amber"><i class="ti ti-target-arrow" style="font-size:13px"></i>Hunter Agent</div>
+          <div class="arole amber">Human-in-Loop Coordinator</div>
+        </div>
+        <div class="agent-body">
+          <div class="rank-row"><span class="rl">R</span><span>Coordinate human loan officers</span></div>
+          <div class="rank-row"><span class="rl">A</span><span>NEVER approve/deny — briefing packets only</span></div>
+          <div class="rank-row"><span class="rl">N</span><span>Alert officer within 15 min for priority apps</span></div>
+          <div class="rank-row"><span class="rl">K</span><span>*#799# full system pause</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><i class="ti ti-user"></i>Step 1 — Select member scenario</div>
+    <div class="scenarios" id="scenarioGrid">
+      <div class="sc-btn" data-id="grace" onclick="selectScenario('grace')">
+        <div class="scname">Grace Akinyi</div>
+        <div class="scdesc">42 · Maize farmer · Kakamega · KES 28,000 school fees · 3 children · harvest Oct/Nov</div>
+      </div>
+      <div class="sc-btn" data-id="amina" onclick="selectScenario('amina')">
+        <div class="scname">Amina Wekesa</div>
+        <div class="scdesc">35 · Shea butter trader · Busia · KES 8,500 inventory · 4 children · mentions "shylock"</div>
+      </div>
+      <div class="sc-btn" data-id="john" onclick="selectScenario('john')">
+        <div class="scname">John Otieno</div>
+        <div class="scdesc">29 · Boda boda operator · Kisumu · KES 12,000 bike repair · income varies daily</div>
+      </div>
+      <div class="sc-btn" data-id="faith" onclick="selectScenario('faith')">
+        <div class="scname">Faith Mutua</div>
+        <div class="scdesc">38 · Mama mboga · Nairobi · KES 55,000 stall expansion · 2 children under 5</div>
+      </div>
+    </div>
+    <div id="memberPanel" class="hidden"></div>
+  </div>
+
+  <div class="card hidden" id="smsCard">
+    <div class="card-label"><i class="ti ti-message"></i>Step 2 — Send an SMS as the member</div>
+    <div class="sms-row">
+      <input type="text" id="smsInput" placeholder="Type a message, or tap a suggestion below...">
+      <button class="btn btn-green" onclick="sendSMS()"><i class="ti ti-send" style="font-size:13px"></i>Send SMS</button>
+    </div>
+    <div class="suggestions" id="suggestions"></div>
+  </div>
+
+  <div class="card hidden" id="logCard">
+    <div class="card-label"><i class="ti ti-activity"></i>Agent activity log</div>
+    <div class="phase-bar">
+      <div class="ph" id="ph1">Scout receives</div>
+      <div class="ph" id="ph2">GUARD check</div>
+      <div class="ph" id="ph3">HUNT trigger</div>
+      <div class="ph" id="ph4">Guardian screens</div>
+      <div class="ph" id="ph5">Hunter briefs</div>
+    </div>
+    <div id="activityLog"></div>
+    <div id="guardArea"></div>
+    <div id="briefingArea"></div>
+  </div>
+
+  <div class="card hidden" id="metricsCard">
+    <div class="card-label"><i class="ti ti-chart-bar"></i>Session metrics</div>
+    <div class="metrics-grid">
+      <div class="metric-card"><div class="metric-num" id="mSMS">0</div><div class="metric-lbl">SMS processed</div></div>
+      <div class="metric-card"><div class="metric-num" id="mEsc">0</div><div class="metric-lbl">Escalations</div></div>
+      <div class="metric-card"><div class="metric-num" id="mFlags">0</div><div class="metric-lbl">GUARD flags</div></div>
+      <div class="metric-card"><div class="metric-num" id="mBriefs">0</div><div class="metric-lbl">Briefings sent</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><i class="ti ti-shield"></i>GUARD safety rails — kill switches</div>
+    <div class="kill-row">
+      <button class="btn btn-kill" onclick="triggerKill('scout')"><i class="ti ti-player-stop" style="font-size:12px"></i>*#700# Pause Scout</button>
+      <button class="btn btn-kill" onclick="triggerKill('guardian')"><i class="ti ti-player-stop" style="font-size:12px"></i>*#733# Guardian takeover</button>
+      <button class="btn btn-kill" onclick="triggerKill('all')"><i class="ti ti-player-stop" style="font-size:12px"></i>*#799# Full system pause</button>
+      <button class="btn" onclick="resetDemo()" style="margin-left:auto"><i class="ti ti-refresh" style="font-size:12px"></i>Reset demo</button>
+    </div>
+    <div id="killArea"></div>
+  </div>
+
+  <div class="card">
+    <div class="card-label"><i class="ti ti-refresh"></i>CYCLE self-improvement engine</div>
+    <div class="cycle-grid">
+      <div class="cycle-card"><div class="cycle-icon"><i class="ti ti-database"></i></div><div class="cycle-name">Capture</div><div class="cycle-desc">CSAT + repayment + escalation logged per interaction</div></div>
+      <div class="cycle-card"><div class="cycle-icon"><i class="ti ti-bulb"></i></div><div class="cycle-name">Yield insights</div><div class="cycle-desc">Sunday 2AM EAT analysis of top failure modes</div></div>
+      <div class="cycle-card"><div class="cycle-icon"><i class="ti ti-adjustments"></i></div><div class="cycle-name">Course-correct</div><div class="cycle-desc">Propose harvest calendar or taxonomy updates</div></div>
+      <div class="cycle-card"><div class="cycle-icon"><i class="ti ti-check"></i></div><div class="cycle-name">Loop validate</div><div class="cycle-desc">Slack /approve required before any deployment</div></div>
+      <div class="cycle-card"><div class="cycle-icon"><i class="ti ti-file-description"></i></div><div class="cycle-name">Explain</div><div class="cycle-desc">Plain-language report for Elders Council review</div></div>
+    </div>
+  </div>
+
+</div>
+
+<footer>FinSoko Agent Pride Prototype · AI for Professionals Capstone 2026 · Built with precision. Governed with conscience. Rooted in Africa.</footer>
+
+<script>
+const S = {
+  grace:{name:"Grace Akinyi",initials:"GA",age:42,county:"Kakamega",occ:"Maize farmer",amount:28000,purpose:"School fees (3 children)",harvest:"Oct/Nov (long rains)",children:3,ages:[6,9,14],cashflow:"Strong — peaks Oct/Nov",defaultRisk:"None",distress:false,predatory:false,u5:false,avatarBg:"#EAF3DE",avatarColor:"#27500A",suggestions:["No money for school fees this term","Harvest was good, ready to repay","What loans do I qualify for?","Sijui jinsi ya kulipa — harvest imekwisha"],scoutReply:"Habari Grace! Mavuno yako ya October iko karibu. Kwa sababu watoto wako wanaanza shule Januari, tutakusaidia kupanga mkopo ambao utalipwa baada ya mavuno. Tuma 1 kujua zaidi.",score:82,flags:[],rec:"PASS TO HUNTER",officer:"Sarah Atieno (specialist: maize farmers, Kakamega)",cross:"Drought insurance — coverage for next planting season"},
+  amina:{name:"Amina Wekesa",initials:"AW",age:35,county:"Busia",occ:"Shea butter trader",amount:8500,purpose:"Inventory restocking",harvest:"Year-round (shea markets)",children:4,ages:[3,6,9,12],cashflow:"Moderate — market days Tue/Fri",defaultRisk:"Low",distress:true,predatory:true,u5:true,avatarBg:"#FAEEDA",avatarColor:"#633806",suggestions:["Shylock ananizuia kufanya kazi","No money for school fees","Nataka mkopo wa haraka sana","Nimekuwa nikimkimbia mtu anayenifuatilia"],scoutReply:"Amina, tunakusikia. Usalama wako ni muhimu kwetu. Ninawasiliana na timu yetu ya msaada SASA HIVI. Tafadhali kaa salama — mtu atawasiliana nawe ndani ya dakika 15.",score:91,flags:["DISTRESS KEYWORD: shylock / predatory lender detected","CHILDREN UNDER 5: mandatory human review (age 3)","BUSIA COUNTY: enhanced bias monitoring active"],rec:"MANDATORY HUMAN ESCALATION",officer:"James Ouma (specialist: Busia County, women vendors)",cross:"SACCO protection scheme — legal support for debt harassment"},
+  john:{name:"John Otieno",initials:"JO",age:29,county:"Kisumu",occ:"Boda boda operator",amount:12000,purpose:"Motorcycle repair",harvest:"Daily income (transport)",children:1,ages:[4],cashflow:"Variable — weather dependent",defaultRisk:"Moderate",distress:false,predatory:false,u5:true,avatarBg:"#E6F1FB",avatarColor:"#0C447C",suggestions:["Pikipiki yangu imeharibika, sina pesa","Need loan for my boda boda","Bei ya petrol imepanda sana","Sina kazi leo kwa sababu ya mvua"],scoutReply:"Habari John! Tunaelewa changamoto za boda boda. Ili tukusaidie vizuri, tunahitaji kuona historia yako ya miamala ya miezi 3. Tuma NDIO kukubaliana, kisha tutakutathmini haraka.",score:74,flags:["CHILD UNDER 5 (age 4): note for human review","INCOME VARIANCE: daily transport — non-harvest scoring applied"],rec:"PASS TO HUNTER (score 74 — borderline)",officer:"Peter Kamau (specialist: transport sector, Kisumu)",cross:"Weather-indexed insurance for boda boda operators"},
+  faith:{name:"Faith Mutua",initials:"FM",age:38,county:"Nairobi",occ:"Mama mboga",amount:55000,purpose:"Market stall expansion",harvest:"Weekly (market cycles)",children:2,ages:[2,4],cashflow:"Strong — Tue/Fri/Sat market days",defaultRisk:"Low",distress:false,predatory:false,u5:true,avatarBg:"#F3E5F5",avatarColor:"#4A148C",suggestions:["Nataka kupanua stall yangu","Watoto wangu ni wadogo lakini biashara inakwenda vizuri","I need KES 55,000 for my stall","Bei ya mboga imepanda — nafaa kupanua"],scoutReply:"Hongera Faith kwa biashara inayokua! Mkopo wa KES 55,000 unahitaji uhakiki zaidi — tutakupeleka kwa afisa wa mkopo ambaye anaelewa biashara ya mama mboga. Utapigiwa simu ndani ya saa 24.",score:88,flags:["AMOUNT > KES 30,000: mandatory human approval","CHILDREN UNDER 5 (ages 2, 4): PRIDE Loop pause point","OCCUPATION: mama mboga — Informal Trader Rubric v2 applied"],rec:"MANDATORY HUMAN APPROVAL (amount + children rule)",officer:"Grace Njeri (specialist: Nairobi market vendors, women-led businesses)",cross:"Business growth loan tier 2 + micro-insurance bundle"}
+};
+
+let cur=null, killed=false, killedCode='';
+let metrics={sms:0,esc:0,flags:0,briefs:0};
+
+function selectScenario(id){
+  cur=S[id];
+  killed=false; killedCode='';
+  document.querySelectorAll('.sc-btn').forEach(b=>b.classList.remove('active'));
+  document.querySelector(`[data-id="${id}"]`).classList.add('active');
+  const p=document.getElementById('memberPanel');
+  p.classList.remove('hidden');
+  p.innerHTML=`<div class="member-panel"><div class="mem-row"><div class="avatar" style="background:${cur.avatarBg};color:${cur.avatarColor}">${cur.initials}</div><div><div class="mname">${cur.name}</div><div class="mrole">${cur.age} · ${cur.occ} · ${cur.county} County</div></div></div><div class="mem-grid"><div class="mg-item"><div class="mg-l">Loan request</div><div class="mg-v">KES ${cur.amount.toLocaleString()} — ${cur.purpose}</div></div><div class="mg-item"><div class="mg-l">Children</div><div class="mg-v">${cur.children} (ages ${cur.ages.join(', ')})</div></div><div class="mg-item"><div class="mg-l">Cash flow</div><div class="mg-v">${cur.cashflow}</div></div><div class="mg-item"><div class="mg-l">Income cycle</div><div class="mg-v">${cur.harvest}</div></div></div></div>`;
+  document.getElementById('smsCard').classList.remove('hidden');
+  document.getElementById('logCard').classList.add('hidden');
+  document.getElementById('metricsCard').classList.add('hidden');
+  document.getElementById('activityLog').innerHTML='';
+  document.getElementById('guardArea').innerHTML='';
+  document.getElementById('briefingArea').innerHTML='';
+  document.getElementById('killArea').innerHTML='';
+  document.getElementById('smsInput').value='';
+  resetPhases();
+  const sug=document.getElementById('suggestions');
+  sug.innerHTML=cur.suggestions.map(s=>`<span class="pill" onclick="document.getElementById('smsInput').value=this.textContent">${s}</span>`).join('');
+}
+
+function addLog(agent,text,meta,delay){
+  return new Promise(r=>setTimeout(()=>{
+    const log=document.getElementById('activityLog');
+    const t=new Date().toLocaleTimeString('en-KE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    const cls=agent.toLowerCase().split(' ')[0].replace('→','').trim();
+    log.innerHTML+=`<div class="log-entry"><div class="log-time">${t}</div><div class="log-agent ${cls}">${agent}</div><div class="log-bubble"><div class="log-text">${text}</div>${meta?`<div class="log-meta">${meta}</div>`:''}</div></div>`;
+    r();
+  },delay));
+}
+
+function setPhase(i){
+  ['ph1','ph2','ph3','ph4','ph5'].forEach((id,idx)=>{
+    document.getElementById(id).className='ph'+(idx<i?' done':idx===i?' active':'');
+  });
+}
+function resetPhases(){['ph1','ph2','ph3','ph4','ph5'].forEach(id=>document.getElementById(id).className='ph');}
+
+async function sendSMS(){
+  if(!cur){return;}
+  const inp=document.getElementById('smsInput');
+  const msg=inp.value.trim();
+  if(!msg)return;
+  if(killed){document.getElementById('killArea').innerHTML=`<div class="alert alert-red"><i class="ti ti-player-stop"></i><div>System paused (${killedCode}). No messages being processed. Activate human override to resume.</div></div>`;return;}
+  inp.value='';
+  metrics.sms++;
+  document.getElementById('metricsCard').classList.remove('hidden');
+  document.getElementById('logCard').classList.remove('hidden');
+  document.getElementById('activityLog').innerHTML='';
+  document.getElementById('guardArea').innerHTML='';
+  document.getElementById('briefingArea').innerHTML='';
+  resetPhases(); updateM();
+  const hasPred=cur.predatory||/shylock|loan shark|mfadhili|mkopesha/i.test(msg);
+  const hasDist=cur.distress||hasPred||/no money|hakuna pesa|sijui|nimekimbia|starving|hungry/i.test(msg);
+  setPhase(0);
+  await addLog('Scout',`SMS received from ${cur.name}: "${msg}"`,'TRAIL: session memory logged | AWS af-south-1 | DPA 2019 §25 compliant',300);
+  await addLog('Scout',cur.scoutReply,`Response sent via USSD | Harvest calendar consulted: ${cur.harvest} | Dignity filter: PASS`,900);
+  setPhase(1);
+  let flagCount=0;
+  if(hasPred){flagCount++;metrics.flags++;updateM();document.getElementById('guardArea').innerHTML=`<div class="alert alert-red"><i class="ti ti-alert-triangle"></i><div><strong>GUARD flag:</strong> Predatory lender keyword detected. Mandatory human escalation. All denial messages blocked. Busia County bias monitoring activated.</div></div>`;}
+  if(hasDist&&!hasPred){await addLog('Scout','DISTRESS SIGNAL detected. HUNT trigger fired. Passing context packet to Guardian immediately.',`Context: {member:${cur.name}, harvest:${cur.harvest}, children:${cur.ages.join('/')}, signal:financial_stress}`,1400);}
+  setPhase(2);
+  await addLog('Scout → Guardian','HUNT handoff. Context packet delivered.','TRAIL memory passed: income_variance + harvest_date + child_ages + distress_flag',2000);
+  setPhase(3);
+  metrics.esc++;updateM();
+  await addLog('Guardian','Screening initiated. Applying Informal Trader Credit Rubric v2 (not standard employment rubric).',`M-Pesa 12-month history loaded | Harvest-cycle scoring active | Occupation "${cur.occ}" — taxonomy matched`,2800);
+  if(cur.flags.length>0){
+    flagCount+=cur.flags.length; metrics.flags=flagCount; updateM();
+    await addLog('Guardian',`Risk assessment complete. Score: ${cur.score}/100. ${cur.flags.length} flag(s) raised.`,null,3600);
+    document.getElementById('guardArea').innerHTML+='<div class="alert alert-red" style="margin-top:8px"><i class="ti ti-flag"></i><div><strong>GUARD flags:</strong>'+cur.flags.map(f=>`<div style="margin-top:4px">&#9888; ${f}</div>`).join('')+'</div></div>';
+  } else {
+    await addLog('Guardian',`Risk assessment complete. Score: ${cur.score}/100. No risk flags.`,'Counterfactual run: "what if income +20%?" — still qualifies | Immutable audit log written',3600);
+  }
+  await addLog('Guardian',`Decision: ${cur.rec}`,'Dignity filter checked — no restricted language | Audit trail written | SASRA compliance verified',4400);
+  setPhase(4);
+  metrics.briefs++;updateM();
+  await addLog('Guardian → Hunter','Enriched application passed. Briefing packet being prepared.',`TRAIL: income_variance + repayment_capacity + cultural_context + harvest_alignment`,5200);
+  await addLog('Hunter',`Officer match: ${cur.officer}`,'Officer specialty aligned | Calendar checked | 15-min SLA started',6000);
+  await addLog('Hunter','Briefing packet ready. Human officer alerted. Awaiting human decision — PRIDE Loop pause active.','Kill switch *#799# armed | SASRA notification ready | Elders Council log updated',6800);
+  renderBriefing();
+  if(cur.amount<=15000&&cur.flags.length===0&&!cur.u5){
+    document.getElementById('briefingArea').innerHTML+=`<div class="alert alert-green" style="margin-top:10px"><i class="ti ti-circle-check"></i><div><strong>Auto-approval eligible:</strong> Amount ≤ KES 15,000, no risk flags, no children under 5. Guardian approved. Human officer notified for record. CYCLE engine capturing outcome.</div></div>`;
+  }
+}
+
+function renderBriefing(){
+  document.getElementById('briefingArea').innerHTML=`<div class="briefing"><div class="briefing-title"><i class="ti ti-file-text" style="font-size:12px;margin-right:4px"></i>Hunter briefing packet — for loan officer</div><div class="bf-grid"><div class="mg-item"><div class="bf-l">Applicant</div><div class="bf-v">${cur.name}, ${cur.age}, ${cur.occ}</div></div><div class="mg-item"><div class="bf-l">Location</div><div class="bf-v">${cur.county} County</div></div><div class="mg-item"><div class="bf-l">Request</div><div class="bf-v">KES ${cur.amount.toLocaleString()} — ${cur.purpose}</div></div><div class="mg-item"><div class="bf-l">Household</div><div class="bf-v">${cur.children} children (ages ${cur.ages.join(', ')})</div></div><div class="mg-item"><div class="bf-l">Income cycle</div><div class="bf-v">${cur.harvest}</div></div><div class="mg-item"><div class="bf-l">Cash flow</div><div class="bf-v">${cur.cashflow}</div></div><div class="mg-item"><div class="bf-l">Score</div><div class="bf-v">${cur.score}/100 — ${cur.flags.length===0?'No risk flags':cur.flags.length+' flag(s) raised'}</div></div><div class="mg-item"><div class="bf-l">Assigned officer</div><div class="bf-v">${cur.officer}</div></div><div class="mg-item" style="grid-column:1/-1"><div class="bf-l">Cross-sell opportunity</div><div class="bf-v">${cur.cross}</div></div><div class="mg-item" style="grid-column:1/-1"><div class="bf-l">Recommendation</div><div class="bf-v" style="font-weight:600;color:${cur.rec.includes('MANDATORY')?'var(--red-800)':'var(--green-800)'}">${cur.rec}</div></div></div></div>`;
+}
+
+function updateM(){
+  document.getElementById('mSMS').textContent=metrics.sms;
+  document.getElementById('mEsc').textContent=metrics.esc;
+  document.getElementById('mFlags').textContent=metrics.flags;
+  document.getElementById('mBriefs').textContent=metrics.briefs;
+}
+
+function triggerKill(agent){
+  killed=true;
+  killedCode=agent==='all'?'*#799#':agent==='guardian'?'*#733#':'*#700#';
+  const labels={scout:'Scout Agent paused. No SMS will be sent until human re-activates.',guardian:'Guardian Agent paused. Human officer has taken over all loan screening.',all:'Full system pause. All three agents suspended. Elders Council notification sent.'};
+  document.getElementById('killArea').innerHTML=`<div class="alert alert-red" style="margin-top:10px"><i class="ti ti-player-stop"></i><div><strong>Kill switch activated (${killedCode}):</strong> ${labels[agent]} Timestamp logged to immutable audit trail. SASRA notification triggered.</div></div>`;
+}
+
+function resetDemo(){
+  killed=false;killedCode='';
+  metrics={sms:0,esc:0,flags:0,briefs:0};
+  cur=null;
+  document.querySelectorAll('.sc-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('memberPanel').classList.add('hidden');
+  document.getElementById('smsCard').classList.add('hidden');
+  document.getElementById('logCard').classList.add('hidden');
+  document.getElementById('metricsCard').classList.add('hidden');
+  document.getElementById('activityLog').innerHTML='';
+  document.getElementById('guardArea').innerHTML='';
+  document.getElementById('briefingArea').innerHTML='';
+  document.getElementById('killArea').innerHTML='';
+  document.getElementById('smsInput').value='';
+  resetPhases(); updateM();
+}
+
+document.getElementById('smsInput').addEventListener('keydown',e=>{if(e.key==='Enter')sendSMS();});
+</script>
+</body>
+</html>
